@@ -623,18 +623,24 @@ const caExplorerDetails=(()=>{
         g.beginPath();g.arc(p.x,p.y,r+5,0,TAU);g.stroke();
       }
       let labelBox=null;
+      const compact=width<700, labelSize=compact?16:12;
       if(labels||m===chosen){
-        g.font="12px system-ui";g.fillStyle="#dceaff";
-        g.textAlign="center";g.fillText(m.name,p.x,p.y-r-8);
+        g.font=(compact?"600 ":"")+labelSize+"px system-ui";g.fillStyle="#e4efff";
+        g.textAlign="center";
+        if(compact){
+          g.strokeStyle="#050913";g.lineWidth=4;g.lineJoin="round";
+          g.strokeText(m.name,p.x,p.y-r-8);
+        }
+        g.fillText(m.name,p.x,p.y-r-8);
         const hw=g.measureText(m.name).width/2+6;
-        labelBox={left:p.x-hw,right:p.x+hw,top:p.y-r-23,bottom:p.y-r-3,y:p.y-r-13};
+        labelBox={left:p.x-hw,right:p.x+hw,top:p.y-r-8-labelSize-4,bottom:p.y-r-2,y:p.y-r-8-labelSize/2};
       }
-      hits.push({m,x:p.x,y:p.y,r:Math.max(r,13),labelBox});
+      hits.push({m,x:p.x,y:p.y,r:Math.max(r,width<700?16:13),labelBox});
     }
     g.textAlign="left";g.lineWidth=1;
     if(level===0){
-      g.fillStyle="#9cafcb";g.font="12px system-ui";
-      g.fillText("경과: "+Math.floor(days)+"일",12,height-12);
+      g.fillStyle="#b8c9e2";g.font=(width<700?14:12)+"px system-ui";
+      g.fillText("경과: "+Math.floor(days)+"일",12,width<700?52:height-12);
     }
   }
 
@@ -2175,9 +2181,9 @@ const caExplorerDetails=(()=>{
   updateRetry();
 })();
 
-// ===== COSMIC ATLAS · ALPHA 0.9.2 =====
+// ===== COSMIC ATLAS · ALPHA 0.9.3 =====
 (() => {
-  document.querySelector(".version").textContent = "ALPHA 0.9.2";
+  document.querySelector(".version").textContent = "ALPHA 0.9.3";
   const homeScan=document.querySelector('.hero [data-page="capture"]');
   if(homeScan) {
     homeScan.textContent="⌖ 천체 스캔";
