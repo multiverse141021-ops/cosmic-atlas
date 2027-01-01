@@ -14,7 +14,20 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header><button class="brand" data-page="home">✦ COSMIC ATLAS</button><span class="version">ALPHA 0.8</span></header>
+<div id="caOpening" hidden aria-label="COSMIC ATLAS 오프닝" role="dialog" aria-modal="true">
+  <canvas id="caOpeningCanvas" aria-hidden="true"></canvas>
+  <div id="caOpeningLogo" aria-hidden="true">
+    <img src="./icons/icon-192.png" alt="">
+    <strong>COSMIC ATLAS</strong>
+  </div>
+  <button id="caOpeningSkip" type="button">건너뛰기</button>
+</div>
+<script>
+  // Show the black opening layer immediately, before the main application loads.
+  (()=>{const layer=document.getElementById("caOpening");if(!layer)return;layer.hidden=false;
+  setTimeout(()=>{if(!layer.dataset.started)layer.hidden=true;},7500);})();
+</script>
+<header><button class="brand" data-page="home">✦ COSMIC ATLAS</button><span class="version">ALPHA 0.9</span></header>
 <main>
   <p id="storageNotice" role="status" hidden>기기에 기록을 저장할 수 없어요. 종료 전 프로필에서 백업해 주세요.</p>
   <section id="home" class="page">

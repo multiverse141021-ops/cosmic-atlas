@@ -1994,9 +1994,9 @@ requestAnimationFrame(orbitFrame);
   updateRetry();
 })();
 
-// ===== COSMIC ATLAS · ALPHA 0.8 =====
+// ===== COSMIC ATLAS · ALPHA 0.9 =====
 (() => {
-  document.querySelector(".version").textContent = "ALPHA 0.8";
+  document.querySelector(".version").textContent = "ALPHA 0.9";
   const homeScan=document.querySelector('.hero [data-page="capture"]');
   if(homeScan) {
     homeScan.textContent="⌖ 천체 스캔";
@@ -2034,5 +2034,188 @@ requestAnimationFrame(orbitFrame);
     }).catch(()=>{status.textContent="오프라인 준비에 실패했습니다. 인터넷에 연결한 뒤 다시 열어 주세요.";});
   }else{
     status.textContent="홈 화면 설치 및 오프라인 실행은 HTTPS 웹사이트에서 지원됩니다.";
+  }
+})();
+
+// ===== COSMIC ATLAS · 4-second procedural cinematic =====
+// The opening is drawn on device; it uses no video file, network request or audio.
+(() => {
+  const layer=document.getElementById("caOpening");
+  const canvas=document.getElementById("caOpeningCanvas");
+  const logo=document.getElementById("caOpeningLogo");
+  const skip=document.getElementById("caOpeningSkip");
+  if(!layer||!canvas||!logo||!skip)return;
+  const ctx=canvas.getContext("2d",{alpha:false});
+  if(!ctx){layer.hidden=true;return;}
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const TAU=Math.PI*2, clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+  const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  let seed=195381;
+  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  const gaussian=()=>Math.sqrt(-2*Math.log(Math.max(.000001,random())))*Math.cos(TAU*random());
+  const farStars=Array.from({length:260},()=>({x:random(),y:random(),r:.35+random()**3*1.5,a:.18+random()*.8,c:random()}));
+  const flight=Array.from({length:170},()=>({angle:random()*TAU,r:.035+random()*1.2,z:random(),a:.25+random()*.65}));
+  let w=1,h=1,dpr=1,raf=0,timeout=0,closed=false,started=null;
+
+  // Build a soft, original spiral galaxy sprite with dusty blue and violet arms.
+  // Drawing this once keeps per-frame cost low.
+  const galaxy=document.createElement("canvas");
+  galaxy.width=1000;galaxy.height=680;
+  const g=galaxy.getContext("2d");
+  const gx=500,gy=340;
+  const glow=(c,x,y,r,stops)=>{
+    const q=c.createRadialGradient(x,y,0,x,y,r);
+    stops.forEach(([p,col])=>q.addColorStop(p,col));
+    c.fillStyle=q;c.fillRect(x-r,y-r,r*2,r*2);
+  };
+  if(g&&!reduce){
+    g.save();g.translate(gx,gy);g.rotate(-.37);g.scale(1,.6);
+    glow(g,0,0,410,[[0,"rgba(67,88,180,.32)"],[.45,"rgba(56,78,163,.12)"],[1,"rgba(14,20,59,0)"]]);
+    g.globalCompositeOperation="lighter";
+    for(let i=0;i<2300;i++){
+      const r=12+random()**.77*410;
+      const arm=i%4;
+      const a=arm*TAU/4+r*.014+gaussian()*(.1+r*.00075);
+      const x=Math.cos(a)*r,y=Math.sin(a)*r;
+      const size=2+random()**2*17+(r/410)*3;
+      const opacity=(1-r/485)*(.01+random()*.05);
+      const tone=i%7===0?"196,112,188":i%3===0?"110,126,255":"80,150,244";
+      glow(g,x,y,size,[[0,"rgba("+tone+","+opacity+")"],[1,"rgba("+tone+",0)"]]);
+    }
+    for(let i=0;i<5200;i++){
+      const r=10+random()**.9*425;
+      const a=(i%4)*TAU/4+r*.014+gaussian()*.25;
+      const x=Math.cos(a)*r,y=Math.sin(a)*r;
+      const opacity=(1-r/490)*(.12+random()*.57);
+      g.fillStyle=i%7===0?"rgba(246,189,186,"+opacity+")":"rgba(173,206,255,"+opacity+")";
+      const s=.35+random()**5*1.45;
+      g.fillRect(x,y,s,s);
+    }
+    glow(g,0,0,135,[[0,"rgba(255,243,218,.97)"],[.08,"rgba(255,221,185,.82)"],[.22,"rgba(189,147,214,.36)"],[.48,"rgba(89,132,242,.10)"],[1,"rgba(70,100,220,0)"]]);
+    g.restore();
+  }
+
+  // Layered atmosphere and cloud bands on a conceptual Earth-like sphere.
+  const planet=document.createElement("canvas");
+  planet.width=420;planet.height=420;
+  const pc=planet.getContext("2d");
+  if(pc&&!reduce){
+    const n=420,R=183,cx=210,cy=210;
+    // Precompute the noise lattice rather than evaluating trigonometric hashes for each pixel.
+    const lattice=new Float32Array(256*256);
+    for(let i=0;i<lattice.length;i++)lattice[i]=random();
+    const hash=(x,y)=>lattice[((y&255)<<8)|(x&255)];
+    function noise(x,y){
+      const ix=Math.floor(x),iy=Math.floor(y),fx=ease(x-ix),fy=ease(y-iy);
+      return lerp(lerp(hash(ix,iy),hash(ix+1,iy),fx),lerp(hash(ix,iy+1),hash(ix+1,iy+1),fx),fy);
+    }
+    const fb=(x,y)=>noise(x,y)*.54+noise(x*2.1+7,y*2.1)*.27+noise(x*4.4,y*4.4+5)*.13+noise(x*9.7,y*9.7)*.06;
+    const im=pc.createImageData(n,n);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const u=(x-cx)/R,v=(y-cy)/R,rr=u*u+v*v;
+      const k=(y*n+x)*4;
+      if(rr>1.055)continue;
+      if(rr>1){const a=Math.exp(-(Math.sqrt(rr)-1)*82);im.data[k]=62;im.data[k+1]=148;im.data[k+2]=255;im.data[k+3]=Math.round(a*150);continue;}
+      const z=Math.sqrt(1-rr);
+      const lon=Math.atan2(u,z),lat=Math.asin(v);
+      const px=lon*4.6+12,py=lat*4.6+5;
+      const land=fb(px*.78,py*.92);
+      const cloud=fb(px*2.4+3*Math.sin(py*.72),py*3.2);
+      const detail=fb(px*3.1,py*3.4);
+      const base=land>.58?[37+detail*46,62+detail*53,57+detail*48]:[9+detail*14,38+detail*37,73+detail*79];
+      const white=clamp((cloud-.48)*2.8)*.84;
+      const sun=clamp(-u*.62-v*.55+z*.42);
+      const lit=.10+.90*sun;
+      const rim=(1-z)**3.0*Math.max(.12,sun);
+      for(let j=0;j<3;j++)im.data[k+j]=clamp(lerp(base[j],[190,216,242][j],white)*lit+[19,84,164][j]*rim,0,255);
+      im.data[k+3]=255;
+    }
+    pc.putImageData(im,0,0);
+  }
+
+  function resize(){
+    w=Math.max(1,layer.clientWidth);h=Math.max(1,layer.clientHeight);
+    dpr=Math.min(1.75,window.devicePixelRatio||1);
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  }
+  function draw(elapsed){
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle="#02040a";ctx.fillRect(0,0,w,h);
+    const cx=w*.5,cy=h*.48,short=Math.min(w,h),long=Math.max(w,h);
+    const reveal=ease(elapsed/.8);
+    for(const s of farStars){
+      ctx.globalAlpha=s.a*reveal;
+      ctx.fillStyle=s.c<.22?"#9bbfff":s.c>.89?"#ffdeb9":"#eaf1ff";
+      ctx.beginPath();ctx.arc(s.x*w,s.y*h,s.r,0,TAU);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    const arrival=ease((elapsed-.75)/1.34);
+    if(arrival>0 && g){
+      const size=long*lerp(.50,1.50,arrival);
+      ctx.globalAlpha=arrival*(1-.47*ease((elapsed-2.7)/.72));
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(-.07*(1-arrival));
+      ctx.drawImage(galaxy,-size/2,-size*.34,size,size*.68);
+      ctx.restore();ctx.globalAlpha=1;
+    }
+    const thrust=ease((elapsed-.64)/.48)*(1-ease((elapsed-1.57)/.49));
+    if(thrust>0){
+      ctx.lineCap="round";
+      for(const s of flight){
+        const v=(s.r+elapsed*.39+s.z*.4)%1.1;
+        const length=(5+v*58)*thrust;
+        const rad=long*v;
+        const dx=Math.cos(s.angle),dy=Math.sin(s.angle);
+        ctx.globalAlpha=s.a*thrust*clamp(v*3);
+        ctx.strokeStyle=s.z>.66?"#91bdfc":"#c9e4ff";ctx.lineWidth=.6+v*.85;
+        ctx.beginPath();ctx.moveTo(cx+dx*rad,cy+dy*rad);ctx.lineTo(cx+dx*(rad+length),cy+dy*(rad+length));ctx.stroke();
+      }
+      ctx.globalAlpha=1;
+    }
+    const p=ease((elapsed-2.94)/.66);
+    if(p>0 && pc){
+      const size=Math.max(short*1.42,long*.59);
+      ctx.globalAlpha=p*.98;
+      ctx.drawImage(planet,w*.64-size*.26,h*lerp(1.22,.60,p),size,size);
+      ctx.globalAlpha=1;
+    }
+    const a=ease((elapsed-1.88)/.48)*(1-ease((elapsed-3.36)/.43));
+    logo.style.opacity=String(a);
+    logo.style.transform="translateY("+((1-a)*10)+"px) scale("+lerp(.95,1,a)+")";
+  }
+  function finish(immediate=false){
+    if(closed)return;
+    closed=true;cancelAnimationFrame(raf);clearTimeout(timeout);
+    window.removeEventListener("resize",resize);
+    document.removeEventListener("keydown",onKey);
+    document.removeEventListener("visibilitychange",onVisibility);
+    const done=()=>{layer.hidden=true;layer.classList.remove("ca-opening-exit");for(const el of document.querySelectorAll("header,main,nav"))el.inert=false;};
+    if(immediate||reduce){done();return;}
+    layer.classList.add("ca-opening-exit");
+    setTimeout(done,250);
+  }
+  function onKey(e){if(e.key==="Escape"){e.preventDefault();finish();}}
+  function onVisibility(){if(document.hidden)finish(true);}
+  function frame(now){
+    if(closed)return;
+    if(started===null)started=now;
+    const t=(now-started)/1000;
+    if(t>=3.80){finish();return;}
+    draw(t);raf=requestAnimationFrame(frame);
+  }
+  layer.dataset.started="true";layer.hidden=false;
+  for(const el of document.querySelectorAll("header,main,nav"))el.inert=true;
+  skip.addEventListener("click",()=>finish());
+  document.addEventListener("keydown",onKey);
+  document.addEventListener("visibilitychange",onVisibility);
+  window.addEventListener("resize",resize);
+  resize();
+  if(reduce){
+    logo.style.opacity="1";logo.style.transform="none";
+    timeout=setTimeout(()=>finish(true),750);
+  }else{
+    raf=requestAnimationFrame(frame);
+    // A failed or throttled animation must never leave the app inaccessible.
+    timeout=setTimeout(()=>finish(),5000);
   }
 })();
