@@ -152,6 +152,94 @@ requestAnimationFrame(orbitFrame);
 (async()=>{try{db=await openDB();records=await getRecords()}catch(e){db=null;$("storageNotice").hidden=false}render();showPage("home")})();
 
 ;
+// ===== COSMIC ATLAS · explorer object details (local, offline data) =====
+const caExplorerDetails=(()=>{
+  const nasa="https://science.nasa.gov/";
+  const planetSource="https://nssdc.gsfc.nasa.gov/planetary/factsheet/";
+  const galaxies=nasa+"universe/galaxies/";
+  const messier=nasa+"mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/";
+  const stars=nasa+"svs/alpha-centauri-stellar-system/";
+  const web=galaxies+"large-scale-structures/";
+  // In order: English name, classification, description, two or three labeled facts, source.
+  const entries={
+    "태양":["Sun","항성","태양계의 중심을 이루는 별이야. 핵융합으로 에너지를 내보내며 행성들을 중력으로 붙잡고 있어.",[["지름","약 140만 km"],["표면 온도","약 5,500 °C"],["지구에서 거리","약 1 AU"]],nasa+"sun/facts/"],
+    "수성":["Mercury","암석 행성","태양에 가장 가깝고 태양계에서 가장 작은 행성이야. 표면에 충돌구가 많아.",[["적도 지름","약 4,879 km"],["평균 태양 거리","0.39 AU"],["공전 주기","약 88일"]],planetSource],
+    "금성":["Venus","암석 행성","두꺼운 이산화탄소 대기가 강한 온실 효과를 일으켜 태양계 행성 중 표면이 가장 뜨거워.",[["적도 지름","약 12,104 km"],["평균 태양 거리","0.72 AU"],["공전 주기","약 225일"]],planetSource],
+    "지구":["Earth","암석 행성","액체 상태의 물이 풍부한 우리의 고향 행성이야. 지금까지 생명체가 확인된 유일한 행성이기도 해.",[["적도 지름","약 12,756 km"],["평균 태양 거리","1 AU"],["공전 주기","약 365.25일"]],planetSource],
+    "화성":["Mars","암석 행성","산화철을 포함한 먼지 때문에 붉게 보이는 행성이야. 거대한 화산과 협곡, 극지 얼음이 있어.",[["적도 지름","약 6,792 km"],["평균 태양 거리","1.52 AU"],["공전 주기","약 687일"]],planetSource],
+    "목성":["Jupiter","거대 가스 행성","태양계에서 가장 큰 행성이야. 구름 띠와 거대한 폭풍인 대적점으로 유명해.",[["적도 지름","약 142,984 km"],["평균 태양 거리","5.20 AU"],["공전 주기","약 11.9년"]],planetSource],
+    "토성":["Saturn","거대 가스 행성","얼음과 암석 조각으로 이루어진 밝은 고리로 유명해. 목성 다음으로 큰 행성이야.",[["적도 지름","약 120,536 km"],["평균 태양 거리","9.54 AU"],["공전 주기","약 29.5년"]],planetSource],
+    "천왕성":["Uranus","거대 얼음 행성","자전축이 크게 기울어진 행성이야. 대기 속 메테인이 청록색을 띠게 해.",[["적도 지름","약 51,118 km"],["평균 태양 거리","19.2 AU"],["공전 주기","약 84년"]],planetSource],
+    "해왕성":["Neptune","거대 얼음 행성","태양에서 가장 멀리 있는 주요 행성이야. 강한 바람과 폭풍이 관측돼.",[["적도 지름","약 49,528 km"],["평균 태양 거리","30.1 AU"],["공전 주기","약 165년"]],planetSource],
+    "프록시마 센타우리":["Proxima Centauri","적색왜성","태양을 제외하면 지구에서 가장 가까운 별이야. 알파 센타우리 항성계에 속하고 외계 행성이 발견되었어.",[["거리","약 4.25광년"],["항성계","알파 센타우리"]],nasa+"exoplanets/other-stars-other-worlds/our-nearest-celestial-neighbor-an-exotic-3-star-system/"],
+    "알파 센타우리 A":["Alpha Centauri A","항성","태양과 비슷한 항성이야. B와 쌍성계를 이루며 프록시마 센타우리와 함께 삼중성계를 구성해.",[["거리","약 4.3광년"],["항성계","알파 센타우리"]],stars],
+    "알파 센타우리 B":["Alpha Centauri B","항성","알파 센타우리 A의 동반성이야. 태양보다 작고 차가운 별이며 서로의 중력으로 공전해.",[["거리","약 4.3광년"],["동반성","알파 센타우리 A"]],stars],
+    "바너드별":["Barnard’s Star","적색왜성","태양계 가까이에 있는 작고 어두운 별이야. 주변에서 여러 외계 행성이 발견되었어.",[["거리","약 6광년"],["위치","뱀주인자리"]],nasa+"universe/exoplanets/discovery-alert-four-little-planets-one-big-step/"],
+    "시리우스":["Sirius","쌍성계","밤하늘에서 가장 밝게 보이는 별이야. 밝은 시리우스 A와 어두운 백색왜성 시리우스 B로 이루어져 있어.",[["거리","약 8.6광년"],["별자리","큰개자리"]],nasa+"missions/hubble/measuring-a-white-dwarf-star/"],
+    "울프 359":["Wolf 359","적색왜성","태양계 이웃에 있는 작고 희미한 별이야. 활동성 플레어가 자주 관측돼.",[["거리","약 7.9광년"],["분류","저질량 항성"]],"https://iopscience.iop.org/article/10.3847/2515-5172/aabaf4"],
+    "베가":["Vega","항성","밤하늘에서 매우 밝게 보이는 이웃 별이야. 북반구의 여름철 밤하늘에서 볼 수 있어.",[["거리","약 25광년"],["별자리","거문고자리"]],"https://www.nasa.gov/missions/dart/nasas-dart-captures-one-of-night-skys-brightest-stars/"],
+    "은하 중심":["Galactic Center","은하 중심부","우리 은하 중심에는 수많은 별과 가스, 먼지가 모여 있어. 중심에는 초대질량 블랙홀 궁수자리 A*가 있어.",[["지구에서 거리","약 2.7만 광년"],["궁수자리 A* 질량","태양 약 400만 배"]],nasa+"svs/the-milky-way-galaxys-circumnuclear-ring/"],
+    "태양계":["Solar System","행성계","태양과 8개 행성, 왜행성 및 작은 천체들로 이루어진 행성계야. 우리 은하의 오리온 팔 부근에 있어.",[["나이","약 46억 년"],["주요 행성","8개"],["소속 은하","우리 은하"]],nasa+"solar-system/solar-system-facts/"],
+    "우리 은하":["Milky Way","막대나선은하","태양계가 속한 은하야. 밤하늘의 은하수는 은하 원반을 내부에서 바라본 모습이야.",[["지름","약 10만 광년"],["별의 수","약 1,000억~4,000억 개"],["소속","국부 은하군"]],galaxies],
+    "안드로메다은하 M31":["Andromeda Galaxy · M31","나선은하","우리 은하와 이웃한 큰 나선은하야. 아주 어두운 하늘에서는 맨눈으로도 희미하게 볼 수 있어.",[["거리","약 250만 광년"],["별자리","안드로메다자리"],["소속","국부 은하군"]],messier+"messier-31/"],
+    "삼각형은하 M33":["Triangulum Galaxy · M33","나선은하","국부 은하군에서 세 번째로 큰 은하야. 나선팔에서 많은 별이 태어나고 있어.",[["거리","약 300만 광년"],["별자리","삼각형자리"],["소속","국부 은하군"]],messier+"messier-33/"],
+    "대마젤란은하":["Large Magellanic Cloud","불규칙 왜소은하","우리 은하의 위성 은하로, 남반구에서 잘 보이고 별이 활발하게 만들어지는 영역이 많아.",[["거리","약 16만 광년"],["소속","국부 은하군"]],nasa+"image-article/apod-2023-february-11-magellanic-clouds-over-chile/"],
+    "소마젤란은하":["Small Magellanic Cloud","불규칙 왜소은하","우리 은하의 작은 위성 은하 중 하나야. 대마젤란은하와 중력적으로 상호작용하고 있어.",[["거리","약 21만 광년"],["소속","국부 은하군"]],nasa+"image-article/apod-2023-february-11-magellanic-clouds-over-chile/"],
+    "처녀자리 은하단":["Virgo Cluster","은하단","처녀자리 방향의 은하들이 중력으로 모여 있는 큰 은하단이야. M87과 M49 등이 포함돼.",[["대표 은하","M87 · M49"],["구성","약 2,000개 은하"],["국부 은하군","은하단 바깥"]],messier+"messier-87/"],
+    "M87":["Messier 87","거대 타원은하","처녀자리 은하단의 대표적인 은하야. 중심의 초대질량 블랙홀 주위에서 강력한 제트가 뻗어나와.",[["거리","약 5,400만 광년"],["별자리","처녀자리"],["소속","처녀자리 은하단"]],messier+"messier-87/"],
+    "M49":["Messier 49","거대 타원은하","처녀자리 은하단에 있는 밝은 타원은하야. 중심부에 초대질량 블랙홀이 있는 것으로 알려져 있어.",[["거리","약 6,000만 광년"],["별자리","처녀자리"],["소속","처녀자리 은하단"]],messier+"messier-49/"],
+    "국부 은하군":["Local Group","은하군","우리 은하와 안드로메다은하, 삼각형은하 및 많은 왜소은하가 함께 속한 은하들의 집단이야.",[["주요 은하","우리 은하 · M31 · M33"],["소속","라니아케아 초은하단"]],galaxies],
+    "센타우루스 은하단":["Centaurus Cluster","은하단","센타우루스자리 방향으로 보이는 은하단이야. 여러 은하가 중력으로 모여 큰 구조를 형성해.",[["별자리","센타우루스자리"],["분류","은하단"]],null],
+    "노르마 은하단":["Norma Cluster · Abell 3627","은하단","거대 인력원 방향에 있는 큰 은하단이야. 우리 은하 원반의 가스와 먼지 때문에 가시광선 관측이 어려워.",[["거리","약 2억 2천만 광년"],["분류","은하단"]],nasa+"missions/hubble/hubble-focuses-on-the-great-attractor/"],
+    "은하 필라멘트":["Galaxy Filament","우주 거대 구조","수많은 은하와 물질이 길게 이어진 구조야. 필라멘트가 교차하는 곳에 은하단 같은 큰 구조가 형성될 수 있어.",[["구조","우주 거미줄"],["구성","은하 · 가스 · 암흑물질"]],web],
+    "보이드":["Cosmic Void","우주 거대 구조","은하 필라멘트 사이에서 은하와 물질의 밀도가 비교적 낮은 넓은 공간이야. 완전히 텅 빈 공간은 아니야.",[["특징","낮은 물질 밀도"],["위치","필라멘트 사이"]],web]
+  };
+  let dialog=null,focusAction=null;
+  function init(){
+    if(dialog)return;
+    dialog=document.createElement("dialog");dialog.id="caObjectDetails";dialog.setAttribute("aria-labelledby","caObjectName");
+    dialog.innerHTML=`<div class="ca-detail-top"><div><p id="caObjectType"></p><h2 id="caObjectName"></h2><p id="caObjectEnglish"></p></div><button type="button" id="caObjectClose" aria-label="정보 닫기">×</button></div>
+      <div id="caObjectStats"></div><p id="caObjectDescription"></p>
+      <a id="caObjectSource" target="_blank" rel="noopener noreferrer" hidden>참고 자료 보기</a>
+      <button type="button" id="caObjectFocus" class="primary">가까이 보기</button>`;
+    document.body.append(dialog);
+    dialog.querySelector("#caObjectClose").onclick=()=>close();
+    dialog.querySelector("#caObjectFocus").onclick=()=>{const action=focusAction;close();if(action)action();};
+    dialog.addEventListener("click",e=>{
+      if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();}
+    });
+    dialog.addEventListener("close",()=>{if(!dialog.open)focusAction=null;});
+  }
+  function close(){
+    if(!dialog||!dialog.open)return;
+    if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");
+  }
+  function open(name,desc,onFocus){
+    init();
+    const entry=Object.hasOwn(entries,name)?entries[name]:["","탐험 대상",desc||"이 대상은 교육용 모형에 표시된 관찰 지점이야.",[],null];
+    const [english,type,description,facts,source]=entry;
+    dialog.querySelector("#caObjectName").textContent=name;
+    dialog.querySelector("#caObjectEnglish").textContent=english;
+    dialog.querySelector("#caObjectEnglish").hidden=!english;
+    dialog.querySelector("#caObjectType").textContent=type;
+    dialog.querySelector("#caObjectDescription").textContent=description;
+    const list=dialog.querySelector("#caObjectStats");
+    list.replaceChildren();
+    list.hidden=!facts.length;
+    for(const [key,value] of facts){
+      const row=document.createElement("div"),label=document.createElement("small"),v=document.createElement("strong");
+      label.textContent=key;v.textContent=value;row.append(label,v);list.append(row);
+    }
+    const a=dialog.querySelector("#caObjectSource");a.hidden=!source;
+    if(source)a.href=source;else a.removeAttribute("href");
+    focusAction=onFocus;dialog.querySelector("#caObjectFocus").hidden=typeof onFocus!=="function";
+    if(!dialog.open){
+      if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
+    }
+  }
+  return {open,close,isOpen:()=>!!dialog?.open};
+})();
+
 // ===== UNIVERSE LAB · ALPHA 0.4 =====
 // 기존 script.js 맨 아래에 한 번 추가
 (() => {
@@ -300,7 +388,7 @@ requestAnimationFrame(orbitFrame);
   const heldKeys = new Map(), heldPointers = new Map();
   const movePad = byId("uxMovePad");
   const canExplore = () => !section.hidden && !section.classList.contains("hd-ready") && !main.inert && !document.hidden;
-  const canMove = () => canExplore() && free;
+  const canMove = () => canExplore() && free && !caExplorerDetails.isOpen();
   const moving = key => [...heldKeys.values(),...heldPointers.values()].includes(key);
   const updatePad = () => {
     movePad.querySelectorAll("button").forEach(b=>b.dataset.held=String(moving(b.dataset.key)));
@@ -369,7 +457,7 @@ requestAnimationFrame(orbitFrame);
   }
 
   function build(){
-    markers=[]; particles=[]; links=[];
+    markers=[]; particles=[]; links=[]; hits=[];
     seed=420+level*77;
     if(level===0){
       mark("태양",0,0,0,"#ffc26b",11,"태양계 중심에 있는 항성.","sun");
@@ -534,11 +622,14 @@ requestAnimationFrame(orbitFrame);
         g.strokeStyle="#a4ddff";g.lineWidth=1.5;
         g.beginPath();g.arc(p.x,p.y,r+5,0,TAU);g.stroke();
       }
+      let labelBox=null;
       if(labels||m===chosen){
         g.font="12px system-ui";g.fillStyle="#dceaff";
         g.textAlign="center";g.fillText(m.name,p.x,p.y-r-8);
+        const hw=g.measureText(m.name).width/2+6;
+        labelBox={left:p.x-hw,right:p.x+hw,top:p.y-r-23,bottom:p.y-r-3,y:p.y-r-13};
       }
-      hits.push({m,x:p.x,y:p.y,r:Math.max(r,13)});
+      hits.push({m,x:p.x,y:p.y,r:Math.max(r,13),labelBox});
     }
     g.textAlign="left";g.lineWidth=1;
     if(level===0){
@@ -598,7 +689,14 @@ requestAnimationFrame(orbitFrame);
   byId("uxTarget").onchange=e=>{
     chosen=markers.find(m=>m.name===e.target.value)||null;
     follow=false;updateInfo();
+    if(chosen)showDetails(chosen);
   };
+  function showDetails(target){
+    releaseMovement();chosen=target;follow=false;updateInfo();
+    caExplorerDetails.open(target.name,target.desc,()=>{
+      if(chosen===target)byId("uxFocus").click();
+    });
+  }
   byId("uxFocus").onclick=()=>{
     if(!chosen)return;
     releaseMovement();free=false;modeUI();
@@ -638,8 +736,12 @@ requestAnimationFrame(orbitFrame);
     if(!drag||e.pointerId!==drag.id)return;
     if(drag.travel<9){
       const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-      const hit=[...hits].reverse().find(h=>Math.hypot(h.x-x,h.y-y)<h.r+5);
-      if(hit){chosen=hit.m;follow=false;updateInfo()}
+      const labelsHit=hits.filter(h=>h.labelBox&&x>=h.labelBox.left&&x<=h.labelBox.right&&y>=h.labelBox.top&&y<=h.labelBox.bottom)
+        .sort((a,b)=>Math.hypot(a.x-x,a.labelBox.y-y)-Math.hypot(b.x-x,b.labelBox.y-y));
+      const bodiesHit=hits.filter(h=>Math.hypot(h.x-x,h.y-y)<h.r+7)
+        .sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));
+      const hit=labelsHit[0]||bodiesHit[0];
+      if(hit)showDetails(hit.m);
     }
     drag=null;
   });
@@ -697,7 +799,7 @@ requestAnimationFrame(orbitFrame);
         updateSolar();
       }
       if(follow&&chosen)center=[chosen.x,chosen.y,chosen.z];
-      if(free&&(heldKeys.size||heldPointers.size)){
+      if(canMove()&&(heldKeys.size||heldPointers.size)){
         const x=Number(moving("KeyD"))-Number(moving("KeyA"));
         const y=Number(moving("KeyE"))-Number(moving("KeyQ"));
         const z=Number(moving("KeyS"))-Number(moving("KeyW"));
@@ -788,7 +890,7 @@ requestAnimationFrame(orbitFrame);
         <button data-key="KeyA">왼쪽</button><button data-key="KeyD">오른쪽</button>
         <button data-key="KeyE">위</button><button data-key="KeyQ">아래</button>
       </div>
-      <p class="muted" id="hdHelp">드래그: 회전 · 휠: 확대/축소 · 행성 클릭: 가까이 보기</p>
+      <p class="muted" id="hdHelp">드래그: 회전 · 휠: 확대/축소 · 천체 클릭: 정보 확인</p>
       <small id="hdTextures">텍스처 불러오는 중</small>
       <small>이미지: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Solar System Scope</a> / <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> (2K 표면 지도, 3D 조명 적용)</small>
       <small>공전은 원형 궤도 모형입니다. 현시점의 실제 위치가 아니며 크기는 보기 좋게 조정했습니다.</small>
@@ -913,7 +1015,7 @@ requestAnimationFrame(orbitFrame);
       mesh.userData.index=i;
       texture(row,mat);
       const label=document.createElement("button");
-      label.textContent=row[0];label.onclick=()=>focus(i);
+      label.textContent=row[0];label.onclick=()=>showDetails(i);
       $("hdLabels").append(label);
       const body={row,group,mesh,label,radius:row[5],orbit:null};
       if(i){
@@ -945,7 +1047,7 @@ requestAnimationFrame(orbitFrame);
       }
     });
     const ring=new T.Mesh(ringGeo,new T.MeshStandardMaterial({map:ringTex,transparent:true,side:T.DoubleSide,depthWrite:false,roughness:1}));
-    ring.rotation.x=-Math.PI/2;
+    ring.rotation.x=-Math.PI/2;ring.userData.index=6;
     const ringGroup=new T.Group();ringGroup.rotation.z=.44;ringGroup.add(ring);bodies[6].group.add(ringGroup);
 
     // 태양의 코로나와 지구의 대기
@@ -1023,6 +1125,11 @@ requestAnimationFrame(orbitFrame);
     function reset(){
       selected=-1;center.set(0,0,0);offset.set(0,0,0);yaw=.8;pitch=.57;wanted=allDistance();info();
     }
+    function showDetails(i){
+      if(!bodies[i])return;
+      keys.clear();
+      caExplorerDetails.open(bodies[i].row[0],descriptions[i],()=>focus(i));
+    }
     function focus(i){
       if(i<0){reset();return;}
       free=false;modeUI();
@@ -1034,10 +1141,10 @@ requestAnimationFrame(orbitFrame);
     function modeUI(){
       $("hdMode").textContent=free?"자유 탐험 모드":"관찰 모드";
       $("hdMove").hidden=!free;
-      $("hdHelp").textContent=free?"화면 클릭 후 WASD 이동 · Q/E 상하 · 드래그 회전 · 아래 이동 버튼도 사용 가능":"드래그: 회전 · 휠: 확대/축소 · 행성 클릭: 가까이 보기";
+      $("hdHelp").textContent=free?"화면 클릭 후 WASD 이동 · Q/E 상하 · 드래그 회전 · 아래 이동 버튼도 사용 가능":"드래그: 회전 · 휠: 확대/축소 · 천체 클릭: 정보 확인";
     }
     function zoom(f){const min=selected<0?.20:Math.max(.025,bodies[selected].radius*scale()*1.7);wanted=clamp(wanted*f,min,520);}
-    $("hdTarget").onchange=()=>focus(Number(select.value));
+    $("hdTarget").onchange=()=>{const i=Number(select.value);if(i<0)reset();else{select.value=String(selected);showDetails(i);}};
     $("hdReset").onclick=reset;
     $("hdPlus").onclick=()=>zoom(.78);
     $("hdMinus").onclick=()=>zoom(1.28);
@@ -1049,7 +1156,7 @@ requestAnimationFrame(orbitFrame);
     $("hdQuality").onchange=()=>{quality=Number($("hdQuality").value);width=0;};
     $("hdFull").onclick=()=>{box.classList.toggle("hd-full");$("hdFull").textContent=box.classList.contains("hd-full")?"× 전체 화면 종료":"⛶ 전체 화면";width=0;};
     document.addEventListener("keydown",e=>{
-      if(e.key==="Escape"&&box.classList.contains("hd-full"))$("hdFull").click();
+      if(e.key==="Escape"&&!caExplorerDetails.isOpen()&&box.classList.contains("hd-full"))$("hdFull").click();
     });
 
     let drag=null;
@@ -1071,8 +1178,8 @@ requestAnimationFrame(orbitFrame);
         const r=canvas.getBoundingClientRect();
         pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
         ray.setFromCamera(pointer,camera);
-        const hits=ray.intersectObjects(bodies.map(b=>b.mesh),false);
-        if(hits.length)focus(hits[0].object.userData.index);
+        const hits=ray.intersectObjects([...bodies.map(b=>b.mesh),ring],false);
+        if(hits.length)showDetails(hits[0].object.userData.index);
       }drag=null;
     });
     canvas.addEventListener("pointercancel",()=>{drag=null;});
@@ -1224,7 +1331,7 @@ requestAnimationFrame(orbitFrame);
   quick.onclick = ()=>mode.click();
   view.append(quick);
 
-  const active = () => !root.hidden && !solar.hidden && !move.hidden;
+  const active = () => !root.hidden && !solar.hidden && !move.hidden && !caExplorerDetails.isOpen();
 
   function update(){
     quick.textContent = move.hidden ? "✥ 자유 이동" : "◎ 관찰 모드";
@@ -2068,9 +2175,9 @@ requestAnimationFrame(orbitFrame);
   updateRetry();
 })();
 
-// ===== COSMIC ATLAS · ALPHA 0.9.1 =====
+// ===== COSMIC ATLAS · ALPHA 0.9.2 =====
 (() => {
-  document.querySelector(".version").textContent = "ALPHA 0.9.1";
+  document.querySelector(".version").textContent = "ALPHA 0.9.2";
   const homeScan=document.querySelector('.hero [data-page="capture"]');
   if(homeScan) {
     homeScan.textContent="⌖ 천체 스캔";

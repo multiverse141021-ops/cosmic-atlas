@@ -51,3 +51,22 @@ nav button{min-height:50px}
  font-size:13px;padding:10px 18px;min-height:42px
 }
 @media(prefers-reduced-motion:reduce){#caOpening{transition:none}}
+
+/* Shared object information sheet, over every explorer renderer. */
+#caObjectDetails{color:#e8f0ff;width:min(440px,calc(100% - 28px));max-width:calc(100% - 28px);max-height:min(85dvh,700px);padding:22px;border:1px solid #5274a3;border-radius:22px;background:linear-gradient(145deg,#172842,#0a1221 80%);box-shadow:0 18px 65px #0009;overflow:auto;overscroll-behavior:contain;margin:auto;z-index:2147483000}
+#caObjectDetails:not([open]){display:none}
+#caObjectDetails::backdrop{background:rgba(0,4,12,.58);backdrop-filter:blur(3px)}
+#caObjectDetails .ca-detail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+#caObjectDetails .ca-detail-top h2{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:5px 0 4px;overflow-wrap:anywhere}
+#caObjectType{font-size:13px;color:#92baff;margin:0;font-weight:650;letter-spacing:.06em}
+#caObjectEnglish{font-size:14px;color:#a3b4cd;margin:0;overflow-wrap:anywhere}
+#caObjectClose{width:42px;height:42px;flex:none;padding:0;border:1px solid #3c5478;border-radius:50%;font-size:24px;line-height:1;background:#0e1d30;color:#d5e3f8}
+#caObjectStats{display:grid;gap:6px;margin-bottom:14px}
+#caObjectStats[hidden],#caObjectSource[hidden],#caObjectFocus[hidden]{display:none!important}
+#caObjectStats>div{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0a1729b0;border:1px solid #45608255;padding:11px 12px;border-radius:11px}
+#caObjectStats small{font-size:13px;color:#a7b5cd}
+#caObjectStats strong{font-size:14px;text-align:right;color:#edf5ff;overflow-wrap:anywhere}
+#caObjectDescription{font-size:15px;line-height:1.65;color:#cbd8ec;margin:13px 0}
+#caObjectSource{display:block;color:#a8c4ff;font-size:13px;text-decoration:underline;margin:13px 0}
+#caObjectFocus{width:100%;min-height:46px;margin-top:8px}
+@media(max-width:600px){#caObjectDetails{padding:18px;margin:auto auto max(12px,env(safe-area-inset-bottom));border-radius:22px;max-height:82dvh}}
