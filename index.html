@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>COSMIC ATLAS</title>
+  <meta name="theme-color" content="#090d18">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="COSMIC ATLAS">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><button class="brand" data-page="home">✦ COSMIC ATLAS</button><span class="version">ALPHA 0.8</span></header>
+<main>
+  <p id="storageNotice" role="status" hidden>기기에 기록을 저장할 수 없어요. 종료 전 프로필에서 백업해 주세요.</p>
+  <section id="home" class="page">
+    <div class="hero">
+      <div class="planet" aria-hidden="true"></div>
+      <div class="hero-copy"><p class="kicker">나만의 밤하늘 기록</p><h1>COSMIC<br>ATLAS</h1><p>밤하늘을 스캔하고 나만의 천체 도감을 채워 보세요.</p><button class="primary" data-page="capture">⌖ 천체 스캔</button></div>
+    </div>
+    <div class="section-head"><h2>나의 천체 도감</h2><button class="link" data-page="atlas">전체 보기 →</button></div>
+    <div class="progress-card"><div><strong id="homeCount">0 / 0</strong><small>발견한 천체</small></div><div class="meter"><div id="homeBar"></div></div></div>
+    <div id="homeCategories" class="grid categories"></div>
+    <div class="section-head"><h2>최근 관측</h2><button class="link" data-page="profile">기록 더 보기 →</button></div>
+    <div id="recent" class="grid"></div>
+  </section>
+  <section id="atlas" class="page" hidden>
+    <div class="section-head"><h1>천체 도감</h1><span id="atlasCount" class="muted"></span></div>
+    <input id="search" type="search" placeholder="천체 이름 또는 번호 검색" aria-label="천체 검색">
+    <div id="filters" class="tabs"></div>
+    <label class="check"><input id="onlyFound" type="checkbox">발견한 천체만 보기</label>
+    <div id="catalog" class="grid"></div>
+  </section>
+  <section id="capture" class="page" hidden>
+    <h1>천체 기록하기</h1><p class="muted">사진을 촬영하거나 가져온 후, 관측한 천체를 직접 선택해 주세요.</p>
+    <form id="captureForm" class="panel">
+      <div class="photo-preview" id="photoBox"><img id="photoPreview" alt="촬영 사진 미리보기" hidden><span id="photoHint">사진을 선택하세요</span></div>
+      <div class="actions">
+        <label class="button">📷 카메라<input id="camera" type="file" accept="image/*" capture="environment" hidden></label>
+        <label class="button">사진 가져오기<input id="gallery" type="file" accept="image/*" hidden></label>
+      </div>
+      <label>천체<select id="objectSelect" required></select></label>
+      <label>관측 날짜<input id="date" type="date" required></label>
+      <label>관측 장소 (선택)<input id="place" maxlength="80" placeholder="예: 제주"></label>
+      <label>관측 메모 (선택)<textarea id="note" maxlength="500" rows="3" placeholder="어떻게 보였나요?"></textarea></label>
+      <p id="captureMessage" role="status" class="muted"></p>
+      <button type="submit" id="saveObservation" class="primary">도감에 등록</button>
+    </form>
+  </section>
+  <section id="simulator" class="page" hidden>
+    <h1>천문학 실험실</h1>
+    <div class="panel">
+      <div class="section-head"><h2>태양계 공전</h2><span class="muted">개념 모형</span></div>
+      <canvas id="solar" width="800" height="420" aria-label="태양계 공전 모형"></canvas>
+      <div class="actions"><button id="play">일시정지</button><label>시간 배속 <select id="speed"><option value="1">1배</option><option value="10">10배</option><option value="50">50배</option><option value="100">100배</option></select></label><button id="resetSim">초기화</button></div>
+      <p class="muted">평균 공전 주기에 맞춘 간단한 모형입니다. 천체 크기와 거리는 보기 쉽게 조정했으며 실제 위치는 아닙니다.</p>
+    </div>
+    <p class="muted">블랙홀 · 별자리 · 일식/월식 · 은하 · 우주선 궤도 실험실은 추후 추가할 예정입니다.</p>
+  </section>
+  <section id="profile" class="page" hidden>
+    <h1>나의 관측 기록</h1>
+    <div class="stats"><div><strong id="profileCount">0</strong><small>발견한 천체</small></div><div><strong id="photoCount">0</strong><small>관측 기록</small></div></div>
+    <div class="panel"><h2>데이터 관리</h2><p class="muted">사진과 기록은 현재 브라우저에 저장됩니다. 다른 기기로 이동하기 전에 백업하세요.</p><div class="actions"><button id="backup">백업 저장</button><label class="button">백업 복원<input type="file" id="restore" accept=".json,application/json" hidden></label></div><p id="backupMessage" role="status"></p></div>
+    <h2>관측 일지</h2><div id="journal" class="grid"></div>
+  </section>
+</main>
+<nav aria-label="메인 메뉴">
+  <button data-page="home">⌂<span>홈</span></button>
+  <button data-page="atlas">✧<span>도감</span></button>
+  <button data-page="capture">⌖<span>천체 스캔</span></button>
+  <button data-page="simulator">◎<span>실험실</span></button>
+  <button data-page="profile">◉<span>프로필</span></button>
+</nav>
+<script src="./script.js"></script>
+</body>
+</html>
