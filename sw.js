@@ -1,6 +1,6 @@
 // COSMIC ATLAS service worker. Only static, same-origin application assets are cached.
 const CACHE_PREFIX="cosmic-atlas-app-";
-const CACHE=CACHE_PREFIX+"alpha09-v1";
+const CACHE=CACHE_PREFIX+"alpha091-v1";
 const FILES=["./index.html","./style.css","./script.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable.png","./icons/apple-touch-icon.png"];
 const ASSETS=new Set(FILES.map(name=>new URL(name,self.registration.scope).href));
 const HOME=new URL("./index.html",self.registration.scope).href;

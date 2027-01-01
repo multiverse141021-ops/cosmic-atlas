@@ -183,6 +183,24 @@ requestAnimationFrame(orbitFrame);
     #explore canvas:active{cursor:grabbing}
     #explore canvas:focus-visible{outline:2px solid #abc5ff;outline-offset:-2px}
     #explore .ux-overlay{position:absolute;top:12px;left:12px;pointer-events:none;color:#afc5e9;font-size:11px;letter-spacing:1.6px}
+    #uxMovePad{position:absolute;z-index:5;left:10px;bottom:10px;display:grid;
+      grid-template-areas:". forward . ascend" "left back right descend";
+      grid-template-columns:repeat(4,42px);gap:5px;touch-action:none}
+    #uxMovePad[hidden]{display:none!important}
+    #uxMovePad button{width:42px;height:42px;padding:0;font-size:21px;line-height:1;background:#14243be8;
+      border:1px solid #7894bf;border-radius:9px;color:#e4efff;touch-action:none;user-select:none;-webkit-user-select:none}
+    #uxMovePad button:active,#uxMovePad button[data-held="true"]{background:#476da9}
+    #uxMovePad [data-key="KeyW"]{grid-area:forward}#uxMovePad [data-key="KeyS"]{grid-area:back}
+    #uxMovePad [data-key="KeyA"]{grid-area:left}#uxMovePad [data-key="KeyD"]{grid-area:right}
+    #uxMovePad [data-key="KeyE"]{grid-area:ascend}#uxMovePad [data-key="KeyQ"]{grid-area:descend}
+    #uxMode{position:absolute;right:10px;bottom:10px;z-index:5;font-size:12px;padding:10px;
+      min-height:42px;background:#14243be8;border:1px solid #7894bf}
+    #uxMode[aria-pressed="true"]{background:#254568}
+    @media(max-width:360px){
+      #uxMovePad{grid-template-columns:repeat(4,36px);gap:4px;left:7px;bottom:7px}
+      #uxMovePad button{width:36px;height:38px}
+      #uxMode{right:7px;bottom:7px;padding:8px;font-size:11px}
+    }
     #explore .ux-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0}
     #explore .ux-controls button{font-size:12px;padding:9px 12px}
     #explore .ux-controls button:disabled{opacity:.35;cursor:default}
@@ -208,6 +226,15 @@ requestAnimationFrame(orbitFrame);
     <div class="ux-stage">
       <canvas id="uxCanvas" tabindex="0" aria-label="3차원 우주 탐험 화면"></canvas>
       <div class="ux-overlay" id="uxOverlay"></div>
+      <div id="uxMovePad" role="group" aria-label="자유 이동 방향" hidden>
+        <button type="button" data-key="KeyW" aria-label="앞으로" title="앞으로">↑</button>
+        <button type="button" data-key="KeyS" aria-label="뒤로" title="뒤로">↓</button>
+        <button type="button" data-key="KeyA" aria-label="왼쪽" title="왼쪽">←</button>
+        <button type="button" data-key="KeyD" aria-label="오른쪽" title="오른쪽">→</button>
+        <button type="button" data-key="KeyE" aria-label="위로" title="위로">⤒</button>
+        <button type="button" data-key="KeyQ" aria-label="아래로" title="아래로">⤓</button>
+      </div>
+      <button type="button" id="uxMode" aria-pressed="false">✥ 자유 이동</button>
     </div>
     <div class="ux-controls">
       <button id="uxPrev">← 가까운 영역</button>
@@ -215,7 +242,6 @@ requestAnimationFrame(orbitFrame);
       <button id="uxMinus">－</button>
       <button id="uxPlus">＋</button>
       <button id="uxReset">시점 초기화</button>
-      <button id="uxMode">관찰 모드</button>
       <button id="uxLabels">이름: 켜짐</button>
     </div>
     <div class="ux-controls" id="uxSolarControls">
@@ -271,7 +297,25 @@ requestAnimationFrame(orbitFrame);
   let chosen = null, follow = false;
   let markers = [], particles = [], links = [], hits = [];
   let width = 800, height = 420;
-  const keys = new Set();
+  const heldKeys = new Map(), heldPointers = new Map();
+  const movePad = byId("uxMovePad");
+  const canExplore = () => !section.hidden && !section.classList.contains("hd-ready") && !main.inert && !document.hidden;
+  const canMove = () => canExplore() && free;
+  const moving = key => [...heldKeys.values(),...heldPointers.values()].includes(key);
+  const updatePad = () => {
+    movePad.querySelectorAll("button").forEach(b=>b.dataset.held=String(moving(b.dataset.key)));
+  };
+  function releaseMovement(){
+    heldKeys.clear();heldPointers.clear();updatePad();
+  }
+  function modeUI(){
+    byId("uxMode").textContent=free?"◎ 관찰 모드":"✥ 자유 이동";
+    byId("uxMode").setAttribute("aria-pressed",String(free));
+    movePad.hidden=!free;
+    byId("uxHelp").textContent=free
+      ?"자유 탐험 모드 · 화면 방향 버튼이나 키보드 방향키로 이동 · 스페이스바: 위 · Shift: 아래 · 드래그: 시점 회전"
+      :"드래그: 회전 · 휠: 확대/축소 · 천체 클릭: 정보 확인";
+  }
   const planets = [
     ["수성", .387, 88, "#a6a4a3", 2.5],
     ["금성", .723, 225, "#e6c281", 3.8],
@@ -516,8 +560,9 @@ requestAnimationFrame(orbitFrame);
   }
 
   function setLevel(n){
+    releaseMovement();
     level=clamp(n,0,levels.length-1);
-    chosen=null;resetView();build();
+    chosen=null;resetView();build();modeUI();
     byId("uxOverlay").textContent=levels[level][1];
     byId("uxSolarControls").hidden=level!==0;
     byId("uxPrev").disabled=level===0;
@@ -556,14 +601,11 @@ requestAnimationFrame(orbitFrame);
   };
   byId("uxFocus").onclick=()=>{
     if(!chosen)return;
+    releaseMovement();free=false;modeUI();
     center=[chosen.x,chosen.y,chosen.z];follow=true;zoom=2.4;
   };
   byId("uxMode").onclick=()=>{
-    free=!free;follow=false;
-    byId("uxMode").textContent=free?"자유 탐험 모드":"관찰 모드";
-    byId("uxHelp").textContent=free
-      ?"화면 클릭 후 W/A/S/D: 이동 · Q/E: 상하 이동 · 드래그: 시점 회전 · 휠: 전후 이동"
-      :"드래그: 회전 · 휠: 확대/축소 · 천체 클릭: 정보 확인";
+    releaseMovement();free=!free;follow=false;modeUI();
     c.focus({preventScroll:true});
   };
 
@@ -575,23 +617,25 @@ requestAnimationFrame(orbitFrame);
   let drag=null;
   c.addEventListener("pointerdown",e=>{
     c.focus({preventScroll:true});
-    drag={x:e.clientX,y:e.clientY,travel:0};
+    if(drag)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,travel:0};
     c.setPointerCapture(e.pointerId);
   });
   c.addEventListener("pointermove",e=>{
-    if(!drag)return;
+    if(!drag||e.pointerId!==drag.id)return;
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     drag.travel+=Math.abs(dx)+Math.abs(dy);
     const old=inverse(0,0,260/zoom);
     yaw+=dx*.008;pitch=clamp(pitch+dy*.008,-1.48,1.48);
     if(free){
       const next=inverse(0,0,260/zoom);
-      center=center.map((v,i)=>v+old[i]-next[i]);
+      center=center.map((v,i)=>clamp(v+old[i]-next[i],-450,450));
+      follow=false;
     }
     drag.x=e.clientX;drag.y=e.clientY;
   });
   c.addEventListener("pointerup",e=>{
-    if(!drag)return;
+    if(!drag||e.pointerId!==drag.id)return;
     if(drag.travel<9){
       const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
       const hit=[...hits].reverse().find(h=>Math.hypot(h.x-x,h.y-y)<h.r+5);
@@ -599,39 +643,69 @@ requestAnimationFrame(orbitFrame);
     }
     drag=null;
   });
-  c.addEventListener("pointercancel",()=>{drag=null});
+  c.addEventListener("pointercancel",e=>{if(drag&&drag.id===e.pointerId)drag=null});
+  c.addEventListener("lostpointercapture",e=>{if(drag&&drag.id===e.pointerId)drag=null});
   c.addEventListener("wheel",e=>{
     e.preventDefault();
     if(free)move(0,0,clamp(e.deltaY*.3,-40,40));
     else zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.48,5);
   },{passive:false});
-  c.addEventListener("keydown",e=>{
-    if(free&&["KeyW","KeyA","KeyS","KeyD","KeyQ","KeyE"].includes(e.code)){
-      e.preventDefault();keys.add(e.code);
-    }
+  // For all seven regions (including the solar fallback), support both
+  // real keyboard input and multitouch controls without synthesized key events.
+  const keyMap={
+    ArrowUp:"KeyW",ArrowDown:"KeyS",ArrowLeft:"KeyA",ArrowRight:"KeyD",
+    Space:"KeyE",ShiftLeft:"KeyQ",ShiftRight:"KeyQ"," ":"KeyE",Shift:"KeyQ",
+    KeyW:"KeyW",KeyA:"KeyA",KeyS:"KeyS",KeyD:"KeyD",KeyQ:"KeyQ",KeyE:"KeyE"
+  };
+  window.addEventListener("keydown",e=>{
+    const source=e.code||e.key,key=keyMap[source]||keyMap[e.key];
+    if(!canMove()||!key||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.target instanceof Element&&e.target.closest("input,textarea,select,[contenteditable]"))return;
+    e.preventDefault();heldKeys.set(source,key);updatePad();
   });
-  c.addEventListener("keyup",e=>keys.delete(e.code));
-  c.addEventListener("blur",()=>keys.clear());
+  window.addEventListener("keyup",e=>{
+    if(heldKeys.delete(e.code||e.key)){if(canMove())e.preventDefault();updatePad();}
+  });
+  movePad.querySelectorAll("button").forEach(b=>{
+    b.addEventListener("pointerdown",e=>{
+      if(!canMove()||(e.pointerType==="mouse"&&e.button!==0))return;
+      e.preventDefault();b.setPointerCapture(e.pointerId);
+      heldPointers.set(e.pointerId,b.dataset.key);updatePad();
+    });
+    const release=e=>{if(heldPointers.delete(e.pointerId))updatePad();};
+    ["pointerup","pointercancel","lostpointercapture"].forEach(name=>b.addEventListener(name,release));
+    // Accessible one-step movement when a movement button is activated by keyboard.
+    b.addEventListener("click",e=>{
+      if(e.detail!==0||!canMove())return;
+      const key=b.dataset.key;
+      move(key==="KeyD"?8:key==="KeyA"?-8:0,key==="KeyE"?8:key==="KeyQ"?-8:0,key==="KeyS"?8:key==="KeyW"?-8:0);
+    });
+  });
+  window.addEventListener("blur",releaseMovement);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)releaseMovement();});
+  new MutationObserver(()=>{if(!canMove())releaseMovement();}).observe(section,{attributes:true,attributeFilter:["hidden","class"]});
+  document.addEventListener("focusin",e=>{
+    if(e.target instanceof Element&&e.target.closest("input,textarea,select,[contenteditable]"))releaseMovement();
+  });
 
   let last=performance.now();
   function frame(now){
     const dt=Math.min(.045,(now-last)/1000);last=now;
-    if(!section.hidden){
+    if(canExplore()){
       if(level===0){
         if(!paused)days+=dt*14*Number(byId("uxSpeed").value);
         updateSolar();
       }
       if(follow&&chosen)center=[chosen.x,chosen.y,chosen.z];
-      if(free&&keys.size){
-        const speed=65*dt;
-        move(
-          ((keys.has("KeyD")?1:0)-(keys.has("KeyA")?1:0))*speed,
-          ((keys.has("KeyE")?1:0)-(keys.has("KeyQ")?1:0))*speed,
-          ((keys.has("KeyS")?1:0)-(keys.has("KeyW")?1:0))*speed
-        );
+      if(free&&(heldKeys.size||heldPointers.size)){
+        const x=Number(moving("KeyD"))-Number(moving("KeyA"));
+        const y=Number(moving("KeyE"))-Number(moving("KeyQ"));
+        const z=Number(moving("KeyS"))-Number(moving("KeyW"));
+        const speed=80*dt/Math.sqrt(zoom)/Math.max(1,Math.hypot(x,y,z));
+        if(x||y||z)move(x*speed,y*speed,z*speed);
       }
       draw();
-    }else keys.clear();
+    }else if(heldKeys.size||heldPointers.size)releaseMovement();
     requestAnimationFrame(frame);
   }
 
@@ -1994,9 +2068,9 @@ requestAnimationFrame(orbitFrame);
   updateRetry();
 })();
 
-// ===== COSMIC ATLAS · ALPHA 0.9 =====
+// ===== COSMIC ATLAS · ALPHA 0.9.1 =====
 (() => {
-  document.querySelector(".version").textContent = "ALPHA 0.9";
+  document.querySelector(".version").textContent = "ALPHA 0.9.1";
   const homeScan=document.querySelector('.hero [data-page="capture"]');
   if(homeScan) {
     homeScan.textContent="⌖ 천체 스캔";
