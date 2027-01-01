@@ -603,6 +603,10 @@ const caExplorerDetails=(()=>{
     }
     g.globalAlpha=1;
     hits=[];
+    const displaySize=document.documentElement?.dataset.caSize;
+    const compact=width<700||displaySize==="large"||displaySize==="xlarge";
+    const labelSize=displaySize==="xlarge"?21:displaySize==="large"?18:compact?16:12;
+    const touchRadius=compact?Math.max(16,labelSize):13;
     const ordered=markers.map(m=>({m,p:project(m.x,m.y,m.z)}))
       .filter(v=>v.p).sort((a,b)=>a.p.depth-b.p.depth);
     for(const {m,p} of ordered){
@@ -623,7 +627,6 @@ const caExplorerDetails=(()=>{
         g.beginPath();g.arc(p.x,p.y,r+5,0,TAU);g.stroke();
       }
       let labelBox=null;
-      const compact=width<700, labelSize=compact?16:12;
       if(labels||m===chosen){
         g.font=(compact?"600 ":"")+labelSize+"px system-ui";g.fillStyle="#e4efff";
         g.textAlign="center";
@@ -635,12 +638,12 @@ const caExplorerDetails=(()=>{
         const hw=g.measureText(m.name).width/2+6;
         labelBox={left:p.x-hw,right:p.x+hw,top:p.y-r-8-labelSize-4,bottom:p.y-r-2,y:p.y-r-8-labelSize/2};
       }
-      hits.push({m,x:p.x,y:p.y,r:Math.max(r,width<700?16:13),labelBox});
+      hits.push({m,x:p.x,y:p.y,r:Math.max(r,touchRadius),labelBox});
     }
     g.textAlign="left";g.lineWidth=1;
     if(level===0){
-      g.fillStyle="#b8c9e2";g.font=(width<700?14:12)+"px system-ui";
-      g.fillText("경과: "+Math.floor(days)+"일",12,width<700?52:height-12);
+      g.fillStyle="#b8c9e2";g.font=(compact?Math.max(14,labelSize-2):12)+"px system-ui";
+      g.fillText("경과: "+Math.floor(days)+"일",12,compact?60:height-12);
     }
   }
 
@@ -2181,9 +2184,9 @@ const caExplorerDetails=(()=>{
   updateRetry();
 })();
 
-// ===== COSMIC ATLAS · ALPHA 0.9.3 =====
+// ===== COSMIC ATLAS · ALPHA 0.9.4 =====
 (() => {
-  document.querySelector(".version").textContent = "ALPHA 0.9.3";
+  document.querySelector(".version").textContent = "ALPHA 0.9.4";
   const homeScan=document.querySelector('.hero [data-page="capture"]');
   if(homeScan) {
     homeScan.textContent="⌖ 천체 스캔";
@@ -2216,7 +2219,7 @@ const caExplorerDetails=(()=>{
   window.addEventListener("appinstalled",()=>{pending=null;update();});
   update();
   if("serviceWorker" in navigator && window.isSecureContext && location.protocol!=="file:"){
-    navigator.serviceWorker.register("./sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{
+    navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(()=>navigator.serviceWorker.ready).then(()=>{
       status.textContent="기본 도감과 기록 화면을 오프라인에서도 열 수 있어요. 천체 인식 엔진·고화질 행성·참고 사진은 인터넷 연결이 필요할 수 있습니다.";
     }).catch(()=>{status.textContent="오프라인 준비에 실패했습니다. 인터넷에 연결한 뒤 다시 열어 주세요.";});
   }else{

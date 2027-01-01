@@ -11,7 +11,35 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="icon" href="./icons/icon-192.png">
-  <link rel="stylesheet" href="./style.css">
+  <script>
+    // Select the effective interface size before paint. Only this preference is stored.
+    (() => {
+      const key="cosmic-atlas-ui-size-v1";
+      const supported=["auto","normal","large","xlarge"];
+      let choice="auto";
+      try { const saved=localStorage.getItem(key); if(supported.includes(saved))choice=saved; } catch(e){}
+      const compact=matchMedia("(max-width:760px), (max-width:1100px) and (pointer:coarse)");
+      const isMobile=()=>compact.matches || (navigator.maxTouchPoints>0 && Math.min(screen.width,screen.height)<=820);
+      const apply=()=>{
+        document.documentElement.dataset.caSize=choice==="auto"?(isMobile()?"large":"normal"):choice;
+        document.documentElement.dataset.caPreference=choice;
+      };
+      const set=value=>{
+        if(!supported.includes(value))return;
+        choice=value;
+        try { localStorage.setItem(key,value); } catch(e){}
+        apply();
+        document.dispatchEvent(new Event("ca-size-change"));
+      };
+      window.caDisplaySize={get:()=>choice,set,effective:()=>document.documentElement.dataset.caSize};
+      const onResize=()=>{apply();document.dispatchEvent(new Event("ca-size-change"));};
+      if(compact.addEventListener)compact.addEventListener("change",onResize);
+      else if(compact.addListener)compact.addListener(onResize);
+      window.addEventListener("orientationchange",onResize);
+      apply();
+    })();
+  </script>
+  <link rel="stylesheet" href="./style.css?v=094">
 </head>
 <body>
 <div id="caOpening" hidden aria-label="COSMIC ATLAS 오프닝" role="dialog" aria-modal="true">
@@ -27,7 +55,7 @@
   (()=>{const layer=document.getElementById("caOpening");if(!layer)return;layer.hidden=false;
   setTimeout(()=>{if(!layer.dataset.started)layer.hidden=true;},7500);})();
 </script>
-<header><button class="brand" data-page="home">✦ COSMIC ATLAS</button><span class="version">ALPHA 0.9.3</span></header>
+<header><button class="brand" data-page="home">✦ COSMIC ATLAS</button><span class="version">ALPHA 0.9.4</span></header>
 <main>
   <p id="storageNotice" role="status" hidden>기기에 기록을 저장할 수 없어요. 종료 전 프로필에서 백업해 주세요.</p>
   <section id="home" class="page">
@@ -76,6 +104,17 @@
   </section>
   <section id="profile" class="page" hidden>
     <h1>나의 관측 기록</h1>
+    <section class="panel" id="caSizePanel">
+      <h2>화면 크기</h2>
+      <label for="caSizeSelect">글씨 및 버튼 크기</label>
+      <select id="caSizeSelect">
+        <option value="auto">자동 (휴대폰은 크게)</option>
+        <option value="normal">보통</option>
+        <option value="large">크게</option>
+        <option value="xlarge">아주 크게</option>
+      </select>
+      <p id="caSizeStatus" role="status" class="muted"></p>
+    </section>
     <div class="stats"><div><strong id="profileCount">0</strong><small>발견한 천체</small></div><div><strong id="photoCount">0</strong><small>관측 기록</small></div></div>
     <div class="panel"><h2>데이터 관리</h2><p class="muted">사진과 기록은 현재 브라우저에 저장됩니다. 다른 기기로 이동하기 전에 백업하세요.</p><div class="actions"><button id="backup">백업 저장</button><label class="button">백업 복원<input type="file" id="restore" accept=".json,application/json" hidden></label></div><p id="backupMessage" role="status"></p></div>
     <h2>관측 일지</h2><div id="journal" class="grid"></div>
@@ -88,6 +127,20 @@
   <button data-page="simulator">◎<span>실험실</span></button>
   <button data-page="profile">◉<span>프로필</span></button>
 </nav>
-<script src="./script.js"></script>
+<script src="./script.js?v=094"></script>
+<script>
+  // The size control also works if a graphics or camera add-on fails to load.
+  (() => {
+    const size=window.caDisplaySize,select=document.getElementById("caSizeSelect"),status=document.getElementById("caSizeStatus");
+    if(!size||!select||!status)return;
+    const render=()=>{
+      select.value=size.get();
+      status.textContent="현재 크기: "+({normal:"보통",large:"크게",xlarge:"아주 크게"}[size.effective()]);
+    };
+    select.addEventListener("change",()=>size.set(select.value));
+    document.addEventListener("ca-size-change",render);
+    render();
+  })();
+</script>
 </body>
 </html>

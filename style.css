@@ -161,3 +161,90 @@ nav button{min-height:50px}
   .hero{padding:22px 15px}
   nav span{font-size:12px}
 }
+
+/* ALPHA 0.9.4 — independent, user-selectable readable layout.
+   Mobile auto mode is deliberately larger than the previous 0.9.3 layout. */
+#caSizePanel{display:grid;gap:9px}
+#caSizePanel p{margin:0}
+#caSizeSelect{width:100%}
+html[data-ca-size="large"]{
+  --ca-text:21px;--ca-sub:18px;--ca-title:37px;--ca-h2:26px;--ca-button:20px;
+  --ca-touch:56px;--ca-nav:16px;--ca-nav-height:88px;--ca-pad:52px;--ca-label:18px
+}
+html[data-ca-size="xlarge"]{
+  --ca-text:24px;--ca-sub:21px;--ca-title:41px;--ca-h2:29px;--ca-button:23px;
+  --ca-touch:62px;--ca-nav:17px;--ca-nav-height:94px;--ca-pad:56px;--ca-label:21px
+}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) body{font-size:var(--ca-text)!important;line-height:1.55}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(header,main){min-width:0}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) main{padding-bottom:calc(var(--ca-nav-height) + 36px + env(safe-area-inset-bottom,0px))}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]){scroll-padding-bottom:calc(var(--ca-nav-height) + 36px + env(safe-area-inset-bottom,0px))}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) h1{font-size:var(--ca-title);overflow-wrap:anywhere;line-height:1.15}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) h2{font-size:var(--ca-h2);line-height:1.3}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) p{font-size:var(--ca-text);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(small,.muted,.tag){font-size:var(--ca-sub);line-height:1.5}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(button,.button){font-size:var(--ca-button);min-height:var(--ca-touch);line-height:1.35;padding:12px 14px;max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(.primary,#caScan){font-size:var(--ca-text);min-height:calc(var(--ca-touch) + 4px)}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(label,.link){font-size:var(--ca-sub)}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(input:not([type=checkbox]),select,textarea){font-size:var(--ca-text);min-height:var(--ca-touch);max-width:100%}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) input[type=checkbox]{width:25px;height:25px;flex:none;accent-color:#abc5ff}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) header{gap:6px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .brand{font-size:clamp(17px,4.5vw,22px);letter-spacing:.5px;padding:0;white-space:nowrap;min-height:48px;max-width:none}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .version{font-size:12px;letter-spacing:0;white-space:nowrap;flex:none}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .hero{min-height:350px;padding:24px 20px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .hero-copy{max-width:100%}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .hero h1{font-size:clamp(44px,12vw,66px);line-height:1.05}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .hero .kicker{font-size:var(--ca-sub)}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .hero p{max-width:36ch}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .section-head{flex-wrap:wrap;gap:8px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .link{padding:8px 0;min-height:48px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(.progress-card,.stats) strong{font-size:41px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .meter{height:13px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .tile{padding:14px;gap:11px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .tile h3{font-size:var(--ca-text);line-height:1.35;overflow-wrap:anywhere}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .tile button{font-size:var(--ca-sub);padding:10px 6px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .tile .object-icon{font-size:40px;min-height:47px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .tile .empty-photo{font-size:48px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .stats{gap:8px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .stats>div{min-width:0;overflow-wrap:anywhere}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .stats>div+div{padding-left:10px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) nav{padding:7px max(4px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:var(--ca-nav-height);padding:6px 0;gap:6px;font-size:33px;line-height:1.1}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) nav span{font-size:var(--ca-nav);margin:0;line-height:1.2;letter-spacing:-.45px;word-break:keep-all;white-space:normal;max-width:100%}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(#caScanner p,#caResult p,#captureForm p,#ca06Notice){font-size:var(--ca-sub)!important}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #capture>p{font-size:var(--ca-text)}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #caRetry,
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .ca-reference a{font-size:var(--ca-sub)!important;min-height:var(--ca-touch)}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #explore .ux-levels button,
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #explore .ux-controls :is(button,select),
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #hdPanel :is(button,select){font-size:var(--ca-button)!important;min-height:var(--ca-touch);padding:11px 12px!important}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #explore .ux-overlay,
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #hdStatus{font-size:var(--ca-sub)!important;line-height:1.25;letter-spacing:0!important}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #hdStatus{max-width:calc(100% - 155px)}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #hdFull{font-size:var(--ca-sub);min-height:var(--ca-touch);padding:10px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #hdLabels button{font-size:var(--ca-label)!important;min-height:33px;line-height:1.15;padding:5px 8px!important}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #hdLoad{font-size:var(--ca-sub)!important}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(#uxMovePad,#hdView #hdMove){grid-template-columns:repeat(4,var(--ca-pad))!important;gap:5px!important;bottom:8px!important;left:8px!important}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(#uxMovePad,#hdView #hdMove) button{width:var(--ca-pad)!important;height:var(--ca-pad)!important;min-height:var(--ca-pad);font-size:30px!important;padding:0!important}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(#uxMode,#hdModeQuick){font-size:var(--ca-sub)!important;min-height:var(--ca-touch);padding:9px!important;right:8px!important;bottom:8px!important;white-space:nowrap}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #caObjectDetails{max-height:82dvh;padding:16px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #caObjectDetails .ca-detail-top h2{font-size:var(--ca-h2)}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(#caObjectType,#caObjectEnglish,#caObjectSource,#caObjectStats small){font-size:var(--ca-sub)}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(#caObjectDescription,#caObjectStats strong){font-size:var(--ca-text)}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #caObjectClose{width:var(--ca-touch);height:var(--ca-touch);font-size:29px;line-height:1;padding:0}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #caObjectStats>div{flex-wrap:wrap;gap:6px}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #caObjectFocus{min-height:var(--ca-touch)}
+html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #caOpeningSkip{font-size:var(--ca-sub);min-height:var(--ca-touch)}
+@media(max-width:760px){
+  html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(#catalog,#journal,#recent){grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-ca-size="xlarge"] :is(#catalog,#journal,#recent){grid-template-columns:1fr}
+  html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #explore .ux-info>div{flex:1 1 100%!important;min-width:0!important}
+}
+@media(max-width:460px){
+  html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #uxMovePad:not([hidden]) ~ #uxMode,
+  html:is([data-ca-size="large"],[data-ca-size="xlarge"]) #hdView #hdMove:not([hidden]) ~ #hdModeQuick{bottom:calc(2 * var(--ca-pad) + 19px)!important}
+}
+@media(max-width:360px){
+  html:is([data-ca-size="large"],[data-ca-size="xlarge"]) :is(#catalog,#journal,#recent){grid-template-columns:1fr}
+  html:is([data-ca-size="large"],[data-ca-size="xlarge"]) .brand{font-size:16px;letter-spacing:.2px}
+}
